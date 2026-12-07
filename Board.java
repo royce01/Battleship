@@ -27,32 +27,37 @@ public class Board {
             System.out.println();
         }
     }
-    
 
     // Putting ships vertically and horizontally
-    public void placeShip(int row, int col, int length, String direction) {
+    public boolean placeShip(int row, int col, int length, String direction) {
 
         // Check if the starting position is valid
         if (row < 0 || row >= 10 || col < 0 || col >= 10) {
             System.out.println("Invalid position!");
-            return;
+            return false;
+        }
+
+        // Check if the ship length is valid
+        if (length <= 0) {
+            System.out.println("Invalid ship length!");
+            return false;
         }
 
         // Check if the direction is valid
         if (!direction.equals("horizontal") && !direction.equals("vertical")) {
             System.out.println("Invalid direction!");
-            return;
+            return false;
         }
 
         // Check if the ship fits on the board
         if (direction.equals("horizontal") && length > 10 - col) {
             System.out.println("Ship does not fit!");
-            return;
+            return false;
         }
 
         if (direction.equals("vertical") && length > 10 - row) {
             System.out.println("Ship does not fit!");
-            return;
+            return false;
         }
 
         // Check if the spaces are already occupied
@@ -61,14 +66,14 @@ public class Board {
             if (direction.equals("horizontal")) {
                 if (boardGameGrid[row][col + i] != '#') {
                     System.out.println("There is already a ship there!");
-                    return;
+                    return false;
                 }
             }
 
             else if (direction.equals("vertical")) {
                 if (boardGameGrid[row + i][col] != '#') {
                     System.out.println("There is already a ship there!");
-                    return;
+                    return false;
                 }
             }
         }
@@ -86,5 +91,6 @@ public class Board {
         }
 
         System.out.println("Ship placed successfully!");
+        return true;
     }
 }
