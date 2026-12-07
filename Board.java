@@ -100,4 +100,18 @@ public class Board {
         System.out.println("Ship placed successfully!");
         return true;
     }
+
+    public void attack (int row, int col) {
+        if (row < 0 || row >= 10 || col < 0 || col >= 10)
+            System.out.println("Invalid position!");
+        return;
+    }
+
+    // Check if this position was already attacked
+    if (boardGameGrid[row][col] == 'H' ||
+        boardGameGrid[row][col] == 'M') {
+
+        System.out.println("You already attacked this position!");
+        return;
+    }
 }
