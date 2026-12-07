@@ -2,7 +2,7 @@
 public class Board {
 
     private char[][] boardGameGrid;
-
+    // sets the board with '#'
     public Board() {
         boardGameGrid = new char[10][10];
 
