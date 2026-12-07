@@ -36,6 +36,8 @@ public class Board {
     // Putting ships vertically and horizontally
     public boolean placeShip(int row, int col, Ship ship, String direction) {
 
+        int length = ship.getLength();
+
         // Check if the starting position is valid
         if (row < 0 || row >= 10 || col < 0 || col >= 10) {
             System.out.println("Invalid position!");
@@ -102,16 +104,19 @@ public class Board {
     }
 
     public void attack (int row, int col) {
-        if (row < 0 || row >= 10 || col < 0 || col >= 10)
+        if (row < 0 || row >= 10 || col < 0 || col >= 10) {
             System.out.println("Invalid position!");
         return;
+        }
+
+        // Check if this position was already attacked
+        if (boardGameGrid[row][col] == 'H' || boardGameGrid[row][col] == 'M') {
+
+            System.out.println("You already attacked this position!");
+            return;
+        }
+
     }
 
-    // Check if this position was already attacked
-    if (boardGameGrid[row][col] == 'H' ||
-        boardGameGrid[row][col] == 'M') {
 
-        System.out.println("You already attacked this position!");
-        return;
-    }
 }
