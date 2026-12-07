@@ -8,7 +8,9 @@ public class BattleshipGame {
 
     public void start()
     {
+        System.out.println("------------------------");
         System.out.println("WELCOME TO BATTLESHIP!!!");
+        System.out.println("------------------------");
         
         Board board = new Board();
         board.displayBoard();
