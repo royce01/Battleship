@@ -79,12 +79,7 @@ public class BattleshipGame {
             }
 
             // Attempt to place ship
-            placed = board.placeShip(
-                    row - 1,
-                    col - 1,
-                    ship.getLength(),
-                    direction
-            );
+            placed = board.placeShip(row - 1, col - 1, ship, direction);
 
             if (!placed) {
                 System.out.println("Please try again!");

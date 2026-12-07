@@ -1,10 +1,15 @@
 
 public class Board {
 
+
     private char[][] boardGameGrid;
+    private Ship[][] shipGrid;
+
+
     // sets the board with '#'
     public Board() {
         boardGameGrid = new char[10][10];
+        shipGrid = new Ship[10][10];
 
         for (int row = 0; row < 10; row++) {
             for (int col = 0; col < 10; col++) {
@@ -29,7 +34,7 @@ public class Board {
     }
 
     // Putting ships vertically and horizontally
-    public boolean placeShip(int row, int col, int length, String direction) {
+    public boolean placeShip(int row, int col, Ship ship, String direction) {
 
         // Check if the starting position is valid
         if (row < 0 || row >= 10 || col < 0 || col >= 10) {
@@ -83,10 +88,12 @@ public class Board {
 
             if (direction.equals("horizontal")) {
                 boardGameGrid[row][col + i] = 'S';
+                shipGrid[row][col + i] = ship;
             }
 
             else if (direction.equals("vertical")) {
                 boardGameGrid[row + i][col] = 'S';
+                shipGrid[row + i][col] = ship;
             }
         }
 
