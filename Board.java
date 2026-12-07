@@ -13,7 +13,7 @@ public class Board {
         }
     }
 
-    // displaying the board
+    // Displaying the board
     public void displayBoard() {
         System.out.println("\n   1 2 3 4 5 6 7 8 9 10");
 
@@ -27,14 +27,22 @@ public class Board {
             System.out.println();
         }
     }
-
-    // placing the ships on the board
-    public void placeShip(int row, int col) {
-        boardGameGrid[row][col] = 'S';
-    }
+    
 
     // Putting ships vertically and horizontally
     public void placeShip(int row, int col, int length, String direction) {
+
+        // Check if the starting position is valid
+        if (row < 0 || row >= 10 || col < 0 || col >= 10) {
+            System.out.println("Invalid position!");
+            return;
+        }
+
+        // Check if the direction is valid
+        if (!direction.equals("horizontal") && !direction.equals("vertical")) {
+            System.out.println("Invalid direction!");
+            return;
+        }
 
         // Check if the ship fits on the board
         if (direction.equals("horizontal") && length > 10 - col) {
@@ -47,6 +55,25 @@ public class Board {
             return;
         }
 
+        // Check if the spaces are already occupied
+        for (int i = 0; i < length; i++) {
+
+            if (direction.equals("horizontal")) {
+                if (boardGameGrid[row][col + i] != '#') {
+                    System.out.println("There is already a ship there!");
+                    return;
+                }
+            }
+
+            else if (direction.equals("vertical")) {
+                if (boardGameGrid[row + i][col] != '#') {
+                    System.out.println("There is already a ship there!");
+                    return;
+                }
+            }
+        }
+
+        // Place the ship
         for (int i = 0; i < length; i++) {
 
             if (direction.equals("horizontal")) {
@@ -57,5 +84,7 @@ public class Board {
                 boardGameGrid[row + i][col] = 'S';
             }
         }
+
+        System.out.println("Ship placed successfully!");
     }
 }
