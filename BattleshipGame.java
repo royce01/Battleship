@@ -18,6 +18,8 @@ public class BattleshipGame {
         board.placeShip(2, 3);
         board.placeShip(2, 4);
         board.placeShip(2, 5);
+        board.placeShip(2, 3, 3, "horizontal");
+        board.placeShip(4, 5, 4, "vertical");
 
         board.displayBoard();
     }

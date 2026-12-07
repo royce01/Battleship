@@ -32,4 +32,30 @@ public class Board {
     public void placeShip(int row, int col) {
         boardGameGrid[row][col] = 'S';
     }
+
+    // Putting ships vertically and horizontally
+    public void placeShip(int row, int col, int length, String direction) {
+
+        // Check if the ship fits on the board
+        if (direction.equals("horizontal") && length > 10 - col) {
+            System.out.println("Ship does not fit!");
+            return;
+        }
+
+        if (direction.equals("vertical") && length > 10 - row) {
+            System.out.println("Ship does not fit!");
+            return;
+        }
+
+        for (int i = 0; i < length; i++) {
+
+            if (direction.equals("horizontal")) {
+                boardGameGrid[row][col + i] = 'S';
+            }
+
+            else if (direction.equals("vertical")) {
+                boardGameGrid[row + i][col] = 'S';
+            }
+        }
+    }
 }
