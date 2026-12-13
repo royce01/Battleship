@@ -1,4 +1,4 @@
-// ASHER ROYCE ANTHONY
+
 public class Board {
 
     private char[][] boardGameGrid;
@@ -24,7 +24,15 @@ public class Board {
             System.out.printf("%-3d", row + 1);
 
             for (int col = 0; col < 10; col++) {
-                System.out.print(boardGameGrid[row][col] + " ");
+
+                // Hide the ships from the player
+                if (boardGameGrid[row][col] == 'S') {
+                    System.out.print("# ");
+                }
+
+                else {
+                    System.out.print(boardGameGrid[row][col] + " ");
+                }
             }
 
             System.out.println();
