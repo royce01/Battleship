@@ -1,11 +1,11 @@
 
 import java.util.Scanner;
+import java.util.Random;
 
 public class BattleshipGame {
 
     public static void main(String[] args) {
         BattleshipGame game = new BattleshipGame();
-
         game.start();
     }
 
@@ -26,67 +26,41 @@ public class BattleshipGame {
         Ship submarine = new Ship("Submarine", 3);
         Ship destroyer = new Ship("Destroyer", 2);
 
-        // Display board
-        board.displayBoard();
-
-        // Place all five ships
-        placeShipWithInput(input, board, carrier);
-        placeShipWithInput(input, board, battleship);
-        placeShipWithInput(input, board, cruiser);
-        placeShipWithInput(input, board, submarine);
-        placeShipWithInput(input, board, destroyer);
+        // Randomly place all five ships
+        placeShipRandomly(board, carrier);
+        placeShipRandomly(board, battleship);
+        placeShipRandomly(board, cruiser);
+        placeShipRandomly(board, submarine);
+        placeShipRandomly(board, destroyer);
 
         System.out.println("All ships have been placed!");
+
         board.displayBoard();
     }
 
-    // Getting user input and placing ships
-    public void placeShipWithInput(Scanner input, Board board, Ship ship) {
+    // Randomly placing ships
+    public void placeShipRandomly(Board board, Ship ship) {
+
+        Random random = new Random();
 
         boolean placed = false;
 
         while (!placed) {
 
-            System.out.println("\nPlace your " + ship.getName()
-                    + " (" + ship.getLength() + " holes long)");
+            int row = random.nextInt(10);
+            int col = random.nextInt(10);
 
-            System.out.println("Enter row (1-10):");
+            String direction;
 
-            while (!input.hasNextInt()) {
-                System.out.println("Invalid input! Please enter a number.");
-                input.next();
-            }
-
-            int row = input.nextInt();
-
-            System.out.println("Enter column (1-10):");
-
-            while (!input.hasNextInt()) {
-                System.out.println("Invalid input! Please enter a number.");
-                input.next();
-            }
-
-            int col = input.nextInt();
-
-            System.out.println("Enter direction (h for horizontal / v for vertical):");
-            String direction = input.next().toLowerCase();
-
-            // Convert short direction into full word
-            if (direction.equals("h")) {
+            if (random.nextInt(2) == 0) {
                 direction = "horizontal";
-            } else if (direction.equals("v")) {
+            }
+
+            else {
                 direction = "vertical";
             }
 
-            // Attempt to place ship
-            placed = board.placeShip(row - 1, col - 1, ship, direction);
-
-            if (!placed) {
-                System.out.println("Please try again!");
-            }
+            placed = board.placeShip(row, col, ship, direction);
         }
-
-        // Display updated board
-        board.displayBoard();
     }
 }
