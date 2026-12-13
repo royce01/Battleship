@@ -10,14 +10,17 @@ public class Ship {
         this.hits = 0;
     }
 
+    //get name
     public String getName() {
         return name;
     }
 
+    //get length
     public int getLength() {
         return length;
     }
 
+    // hits++ on the ship if targeted
     public void hit() {
         hits++;
     }

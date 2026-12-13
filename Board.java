@@ -1,12 +1,10 @@
-
+// ASHER ROYCE ANTHONY
 public class Board {
-
 
     private char[][] boardGameGrid;
     private Ship[][] shipGrid;
 
-
-    // sets the board with '#'
+    // Sets the board with '#'
     public Board() {
         boardGameGrid = new char[10][10];
         shipGrid = new Ship[10][10];
@@ -103,20 +101,41 @@ public class Board {
         return true;
     }
 
-    public void attack (int row, int col) {
+    // Attacking a position on the board
+    public boolean attack(int row, int col) {
+
+        // Check if the position is valid
         if (row < 0 || row >= 10 || col < 0 || col >= 10) {
             System.out.println("Invalid position!");
-        return;
+            return false;
         }
 
         // Check if this position was already attacked
         if (boardGameGrid[row][col] == 'H' || boardGameGrid[row][col] == 'M') {
-
             System.out.println("You already attacked this position!");
-            return;
+            return false;
         }
 
+        // Get the ship at the attacked position
+        Ship ship = shipGrid[row][col];
+
+        // Check if there is a ship
+        if (ship == null) {
+            boardGameGrid[row][col] = 'M';
+            System.out.println("Miss!");
+        }
+
+        else {
+            boardGameGrid[row][col] = 'H';
+            ship.hit();
+            System.out.println("Hit!");
+
+            // Check if the ship has sunk
+            if (ship.isSunk()) {
+                System.out.println(ship.getName() + " has sunk!");
+            }
+        }
+
+        return true;
     }
-
-
 }
