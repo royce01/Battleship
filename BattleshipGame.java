@@ -1,4 +1,3 @@
-
 import java.util.Random;
 
 public class BattleshipGame {
@@ -36,22 +35,16 @@ public class BattleshipGame {
 
     public void playGame(GameDisplay display) {
 
-        // Create Board object
-        Board board = new Board();
+        // Create the player and computer boards
+        Board playerBoard = new Board();
+        Board computerBoard = new Board();
 
-        // Create Ship objects
-        Ship carrier = new Ship("Carrier", 5);
-        Ship battleship = new Ship("Battleship", 4);
-        Ship cruiser = new Ship("Cruiser", 3);
-        Ship submarine = new Ship("Submarine", 3);
-        Ship destroyer = new Ship("Destroyer", 2);
+        // Create the computer player
+        ComputerPlayer computer = new ComputerPlayer();
 
-        // Randomly place all five ships
-        placeShipRandomly(board, carrier);
-        placeShipRandomly(board, battleship);
-        placeShipRandomly(board, cruiser);
-        placeShipRandomly(board, submarine);
-        placeShipRandomly(board, destroyer);
+        // Place ships on both boards
+        placeAllShips(playerBoard);
+        placeAllShips(computerBoard);
 
         int moves = 0;
         int shipsSunk = 0;
@@ -68,8 +61,8 @@ public class BattleshipGame {
             long seconds =
                 (System.currentTimeMillis() - startTime) / 1000;
 
-            // Draw the game
-            display.drawBoard(board, moves, seconds, shipsSunk);
+            // Draw the computer's board
+            display.drawBoard(computerBoard, moves, seconds, shipsSunk);
 
             // Check if the player clicks
             if (StdDraw.isMousePressed() && !mousePressed) {
@@ -85,45 +78,44 @@ public class BattleshipGame {
                     int col = (int) (x - 1);
                     int row = (int) (11 - y);
 
-                    // Attack the selected square
-                    if (board.attack(row, col)) {
+                    // Player attacks the computer
+                    if (computerBoard.attack(row, col)) {
+
                         moves++;
+
+                        // Check if the player has won
+                        if (computerBoard.allShipsSunk()) {
+
+                            gameOver = true;
+                        }
+
+                        else {
+
+                            // Computer's turn
+                            System.out.println("Computer's turn!");
+
+                            StdDraw.pause(500);
+
+                            computer.attack(playerBoard);
+
+                            // Check if the computer has won
+                            if (playerBoard.allShipsSunk()) {
+
+                                gameOver = true;
+                            }
+                        }
                     }
                 }
             }
 
             // Allow the next mouse click
             if (!StdDraw.isMousePressed()) {
+
                 mousePressed = false;
             }
 
-            // Count the number of sunk ships
-            shipsSunk = 0;
-
-            if (carrier.isSunk()) {
-                shipsSunk++;
-            }
-
-            if (battleship.isSunk()) {
-                shipsSunk++;
-            }
-
-            if (cruiser.isSunk()) {
-                shipsSunk++;
-            }
-
-            if (submarine.isSunk()) {
-                shipsSunk++;
-            }
-
-            if (destroyer.isSunk()) {
-                shipsSunk++;
-            }
-
-            // Check if the player has won
-            if (shipsSunk == 5) {
-                gameOver = true;
-            }
+            // Count the computer's sunk ships
+            shipsSunk = countSunkShips(computerBoard);
 
             StdDraw.pause(20);
         }
@@ -133,7 +125,83 @@ public class BattleshipGame {
             (System.currentTimeMillis() - startTime) / 1000;
 
         // Display the final results
-        display.victoryScreen(moves, totalTime);
+        if (computerBoard.allShipsSunk()) {
+
+            display.victoryScreen(moves, totalTime);
+        }
+
+        else {
+
+            System.out.println("The computer has won!");
+
+            StdDraw.clear();
+            StdDraw.setPenColor(StdDraw.RED);
+            StdDraw.text(6, 9, "DEFEAT!");
+
+            StdDraw.setPenColor(StdDraw.BLACK);
+            StdDraw.text(6, 7, "The computer destroyed your fleet!");
+            StdDraw.text(6, 5, "Total moves: " + moves);
+            StdDraw.text(6, 3, "Click to play again");
+
+            StdDraw.show();
+        }
+    }
+
+    // Create and place all five ships
+    public void placeAllShips(Board board) {
+
+        Ship carrier = new Ship("Carrier", 5);
+        Ship battleship = new Ship("Battleship", 4);
+        Ship cruiser = new Ship("Cruiser", 3);
+        Ship submarine = new Ship("Submarine", 3);
+        Ship destroyer = new Ship("Destroyer", 2);
+
+        placeShipRandomly(board, carrier);
+        placeShipRandomly(board, battleship);
+        placeShipRandomly(board, cruiser);
+        placeShipRandomly(board, submarine);
+        placeShipRandomly(board, destroyer);
+    }
+
+    // Count the number of sunk ships
+    public int countSunkShips(Board board) {
+
+        int sunkSquares = 0;
+
+        // Count the squares belonging to sunk ships
+        for (int row = 0; row < 10; row++) {
+
+            for (int col = 0; col < 10; col++) {
+
+                if (board.isShipSunk(row, col)) {
+
+                    sunkSquares++;
+                }
+            }
+        }
+
+        // Count individual ships using their starting positions
+        int shipsSunk = 0;
+
+        java.util.ArrayList<Ship> countedShips =
+            new java.util.ArrayList<Ship>();
+
+        for (int row = 0; row < 10; row++) {
+
+            for (int col = 0; col < 10; col++) {
+
+                Ship ship = board.getShip(row, col);
+
+                if (ship != null && ship.isSunk() &&
+                    !countedShips.contains(ship)) {
+
+                    countedShips.add(ship);
+                    shipsSunk++;
+                }
+            }
+        }
+
+        return shipsSunk;
     }
 
     // Randomly placing ships
@@ -151,10 +219,12 @@ public class BattleshipGame {
             String direction;
 
             if (random.nextInt(2) == 0) {
+
                 direction = "horizontal";
             }
 
             else {
+
                 direction = "vertical";
             }
 
