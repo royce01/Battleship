@@ -1,23 +1,43 @@
 
-import java.util.Scanner;
 import java.util.Random;
 
 public class BattleshipGame {
 
     public static void main(String[] args) {
+
         BattleshipGame game = new BattleshipGame();
         game.start();
     }
 
     public void start() {
 
-        System.out.println("------------------------");
-        System.out.println("WELCOME TO BATTLESHIP!!!");
-        System.out.println("------------------------");
+        GameDisplay display = new GameDisplay();
+
+        // Restart the game
+        while (true) {
+
+            playGame(display);
+
+            // Wait for the mouse to be released
+            while (StdDraw.isMousePressed()) {
+                StdDraw.pause(20);
+            }
+
+            // Wait for the player to restart
+            while (!StdDraw.isMousePressed()) {
+                StdDraw.pause(20);
+            }
+
+            while (StdDraw.isMousePressed()) {
+                StdDraw.pause(20);
+            }
+        }
+    }
+
+    public void playGame(GameDisplay display) {
 
         // Create Board object
         Board board = new Board();
-        Scanner input = new Scanner(System.in);
 
         // Create Ship objects
         Ship carrier = new Ship("Carrier", 5);
@@ -33,89 +53,87 @@ public class BattleshipGame {
         placeShipRandomly(board, submarine);
         placeShipRandomly(board, destroyer);
 
-        System.out.println("All ships have been placed!");
-
-        board.displayBoard();
-
-        // Count the number of moves
         int moves = 0;
+        int shipsSunk = 0;
 
         boolean gameOver = false;
+        boolean mousePressed = false;
 
         // Start the timer
         long startTime = System.currentTimeMillis();
 
-        // Allow the player to attack
+        // Game loop
         while (!gameOver) {
 
-            System.out.println("Enter row (1-10):");
+            long seconds =
+                (System.currentTimeMillis() - startTime) / 1000;
 
-            while (!input.hasNextInt()) {
-                System.out.println("Please enter a number!");
-                input.next();
+            // Draw the game
+            display.drawBoard(board, moves, seconds, shipsSunk);
+
+            // Check if the player clicks
+            if (StdDraw.isMousePressed() && !mousePressed) {
+
+                mousePressed = true;
+
+                double x = StdDraw.mouseX();
+                double y = StdDraw.mouseY();
+
+                // Check if the click is inside the board
+                if (x >= 1 && x < 11 && y > 1 && y <= 11) {
+
+                    int col = (int) (x - 1);
+                    int row = (int) (11 - y);
+
+                    // Attack the selected square
+                    if (board.attack(row, col)) {
+                        moves++;
+                    }
+                }
             }
 
-            int row = input.nextInt();
-
-            System.out.println("Enter column (1-10):");
-
-            while (!input.hasNextInt()) {
-                System.out.println("Please enter a number!");
-                input.next();
+            // Allow the next mouse click
+            if (!StdDraw.isMousePressed()) {
+                mousePressed = false;
             }
 
-            int col = input.nextInt();
+            // Count the number of sunk ships
+            shipsSunk = 0;
 
-            // Attack and count valid moves
-            if (board.attack(row - 1, col - 1)) {
-                moves++;
+            if (carrier.isSunk()) {
+                shipsSunk++;
             }
 
-            // Display the updated board
-            board.displayBoard();
+            if (battleship.isSunk()) {
+                shipsSunk++;
+            }
 
-            System.out.println("Total moves: " + moves);
+            if (cruiser.isSunk()) {
+                shipsSunk++;
+            }
 
-            // Check the time taken
-            long currentTime = System.currentTimeMillis();
-            long seconds = (currentTime - startTime) / 1000;
+            if (submarine.isSunk()) {
+                shipsSunk++;
+            }
 
-            System.out.println("Time: " + seconds + " seconds");
+            if (destroyer.isSunk()) {
+                shipsSunk++;
+            }
 
-            // Check if all five ships have sunk
-            if (carrier.isSunk() &&
-                battleship.isSunk() &&
-                cruiser.isSunk() &&
-                submarine.isSunk() &&
-                destroyer.isSunk()) {
-
+            // Check if the player has won
+            if (shipsSunk == 5) {
                 gameOver = true;
             }
+
+            StdDraw.pause(20);
         }
 
-        // Stop the timer
-        long endTime = System.currentTimeMillis();
+        // Calculate the total time
+        long totalTime =
+            (System.currentTimeMillis() - startTime) / 1000;
 
-        // Calculate total time
-        long totalTime = (endTime - startTime) / 1000;
-
-        long minutes = totalTime / 60;
-        long seconds = totalTime % 60;
-
-        // Calculate accuracy
-        double accuracy = (17.0 / moves) * 100;
-
-        // Display final results
-        System.out.println("------------------------");
-        System.out.println("CONGRATULATIONS!");
-        System.out.println("All ships have been sunk!");
-        System.out.println("Total moves: " + moves);
-        System.out.println("Total time: " + minutes
-                + " minutes " + seconds + " seconds");
-
-        System.out.printf("Accuracy: %.2f%%\n", accuracy);
-
-        System.out.println("------------------------");
+        // Display the final results
+        display.victoryScreen(moves, totalTime);
     }
 
     // Randomly placing ships
