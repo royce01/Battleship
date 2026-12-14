@@ -1,4 +1,6 @@
+
 import java.util.Random;
+import java.util.ArrayList;
 
 public class BattleshipGame {
 
@@ -39,7 +41,6 @@ public class BattleshipGame {
         Board playerBoard = new Board();
         Board computerBoard = new Board();
 
-        // Create the computer player
         ComputerPlayer computer = new ComputerPlayer();
 
         // Place ships on both boards
@@ -47,10 +48,13 @@ public class BattleshipGame {
         placeAllShips(computerBoard);
 
         int moves = 0;
-        int shipsSunk = 0;
+        int playerSunk = 0;
+        int computerSunk = 0;
 
         boolean gameOver = false;
         boolean mousePressed = false;
+
+        String message = "Your turn! Attack the enemy fleet.";
 
         // Start the timer
         long startTime = System.currentTimeMillis();
@@ -61,8 +65,14 @@ public class BattleshipGame {
             long seconds =
                 (System.currentTimeMillis() - startTime) / 1000;
 
-            // Draw the computer's board
-            display.drawBoard(computerBoard, moves, seconds, shipsSunk);
+            // Count sunk ships on both boards
+            playerSunk = countSunkShips(playerBoard);
+            computerSunk = countSunkShips(computerBoard);
+
+            // Display both boards
+            display.drawBoard(playerBoard, computerBoard,
+                    moves, seconds, playerSunk,
+                    computerSunk, message);
 
             // Check if the player clicks
             if (StdDraw.isMousePressed() && !mousePressed) {
@@ -72,16 +82,24 @@ public class BattleshipGame {
                 double x = StdDraw.mouseX();
                 double y = StdDraw.mouseY();
 
-                // Check if the click is inside the board
-                if (x >= 1 && x < 11 && y > 1 && y <= 11) {
+                // Check if the click is inside the enemy board
+                if (x >= 13 && x < 23 && y > 1 && y <= 11) {
 
-                    int col = (int) (x - 1);
+                    int col = (int) (x - 13);
                     int row = (int) (11 - y);
 
+                    // Check if the square was already attacked
+                    if (computerBoard.isAttacked(row, col)) {
+
+                        message = "You already attacked this square!";
+                    }
+
                     // Player attacks the computer
-                    if (computerBoard.attack(row, col)) {
+                    else if (computerBoard.attack(row, col)) {
 
                         moves++;
+
+                        computerSunk = countSunkShips(computerBoard);
 
                         // Check if the player has won
                         if (computerBoard.allShipsSunk()) {
@@ -92,19 +110,36 @@ public class BattleshipGame {
                         else {
 
                             // Computer's turn
-                            System.out.println("Computer's turn!");
+                            message = "Computer is attacking...";
 
-                            StdDraw.pause(500);
+                            display.drawBoard(playerBoard,
+                                    computerBoard, moves, seconds,
+                                    playerSunk, computerSunk, message);
 
+                            StdDraw.pause(800);
+
+                            // Computer attacks the player
                             computer.attack(playerBoard);
+
+                            playerSunk = countSunkShips(playerBoard);
 
                             // Check if the computer has won
                             if (playerBoard.allShipsSunk()) {
 
                                 gameOver = true;
                             }
+
+                            else {
+
+                                message = "Your turn! Attack the enemy fleet.";
+                            }
                         }
                     }
+                }
+
+                else {
+
+                    message = "Click a square on the enemy board!";
                 }
             }
 
@@ -114,37 +149,26 @@ public class BattleshipGame {
                 mousePressed = false;
             }
 
-            // Count the computer's sunk ships
-            shipsSunk = countSunkShips(computerBoard);
-
-            StdDraw.pause(20);
+            StdDraw.pause(40);
         }
 
         // Calculate the total time
         long totalTime =
             (System.currentTimeMillis() - startTime) / 1000;
 
-        // Display the final results
-        if (computerBoard.allShipsSunk()) {
+        boolean playerWon = computerBoard.allShipsSunk();
 
-            display.victoryScreen(moves, totalTime);
-        }
+        // Display the final board
+        display.drawBoard(playerBoard, computerBoard,
+                moves, totalTime,
+                countSunkShips(playerBoard),
+                countSunkShips(computerBoard),
+                "Game Over!");
 
-        else {
+        StdDraw.pause(1500);
 
-            System.out.println("The computer has won!");
-
-            StdDraw.clear();
-            StdDraw.setPenColor(StdDraw.RED);
-            StdDraw.text(6, 9, "DEFEAT!");
-
-            StdDraw.setPenColor(StdDraw.BLACK);
-            StdDraw.text(6, 7, "The computer destroyed your fleet!");
-            StdDraw.text(6, 5, "Total moves: " + moves);
-            StdDraw.text(6, 3, "Click to play again");
-
-            StdDraw.show();
-        }
+        // Display victory or defeat
+        display.resultScreen(playerWon, moves, totalTime);
     }
 
     // Create and place all five ships
@@ -166,25 +190,9 @@ public class BattleshipGame {
     // Count the number of sunk ships
     public int countSunkShips(Board board) {
 
-        int sunkSquares = 0;
-
-        // Count the squares belonging to sunk ships
-        for (int row = 0; row < 10; row++) {
-
-            for (int col = 0; col < 10; col++) {
-
-                if (board.isShipSunk(row, col)) {
-
-                    sunkSquares++;
-                }
-            }
-        }
-
-        // Count individual ships using their starting positions
         int shipsSunk = 0;
 
-        java.util.ArrayList<Ship> countedShips =
-            new java.util.ArrayList<Ship>();
+        ArrayList<Ship> countedShips = new ArrayList<Ship>();
 
         for (int row = 0; row < 10; row++) {
 
