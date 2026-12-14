@@ -36,6 +36,86 @@ public class BattleshipGame {
         System.out.println("All ships have been placed!");
 
         board.displayBoard();
+
+        // Count the number of moves
+        int moves = 0;
+
+        boolean gameOver = false;
+
+        // Start the timer
+        long startTime = System.currentTimeMillis();
+
+        // Allow the player to attack
+        while (!gameOver) {
+
+            System.out.println("Enter row (1-10):");
+
+            while (!input.hasNextInt()) {
+                System.out.println("Please enter a number!");
+                input.next();
+            }
+
+            int row = input.nextInt();
+
+            System.out.println("Enter column (1-10):");
+
+            while (!input.hasNextInt()) {
+                System.out.println("Please enter a number!");
+                input.next();
+            }
+
+            int col = input.nextInt();
+
+            // Attack and count valid moves
+            if (board.attack(row - 1, col - 1)) {
+                moves++;
+            }
+
+            // Display the updated board
+            board.displayBoard();
+
+            System.out.println("Total moves: " + moves);
+
+            // Check the time taken
+            long currentTime = System.currentTimeMillis();
+            long seconds = (currentTime - startTime) / 1000;
+
+            System.out.println("Time: " + seconds + " seconds");
+
+            // Check if all five ships have sunk
+            if (carrier.isSunk() &&
+                battleship.isSunk() &&
+                cruiser.isSunk() &&
+                submarine.isSunk() &&
+                destroyer.isSunk()) {
+
+                gameOver = true;
+            }
+        }
+
+        // Stop the timer
+        long endTime = System.currentTimeMillis();
+
+        // Calculate total time
+        long totalTime = (endTime - startTime) / 1000;
+
+        long minutes = totalTime / 60;
+        long seconds = totalTime % 60;
+
+        // Calculate accuracy
+        double accuracy = (17.0 / moves) * 100;
+
+        // Display final results
+        System.out.println("------------------------");
+        System.out.println("CONGRATULATIONS!");
+        System.out.println("All ships have been sunk!");
+        System.out.println("Total moves: " + moves);
+        System.out.println("Total time: " + minutes
+                + " minutes " + seconds + " seconds");
+
+        System.out.printf("Accuracy: %.2f%%\n", accuracy);
+
+        System.out.println("------------------------");
     }
 
     // Randomly placing ships
