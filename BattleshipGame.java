@@ -149,7 +149,7 @@ public class BattleshipGame {
                 mousePressed = false;
             }
 
-            StdDraw.pause(40);
+            StdDraw.pause(100);
         }
 
         // Calculate the total time
