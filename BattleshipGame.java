@@ -14,6 +14,10 @@ public class BattleshipGame {
 
         GameDisplay display = new GameDisplay();
 
+        // adds background song
+        SoundManager sound = new SoundManager();
+        sound.playMusic();
+        
         // Restart the game
         while (true) {
 
