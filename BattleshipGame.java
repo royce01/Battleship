@@ -14,26 +14,59 @@ public class BattleshipGame {
 
         GameDisplay display = new GameDisplay();
 
-        // adds background song
+        // Play background music
         SoundManager sound = new SoundManager();
         sound.playMusic();
-        
-        // Restart the game
+
+        // Display the home screen and restart the game
         while (true) {
 
+            display.homeScreen();
+
+            boolean startGame = false;
+
+            // Wait for the player to click start
+            while (!startGame) {
+
+                if (StdDraw.isMousePressed()) {
+
+                    double x = StdDraw.mouseX();
+                    double y = StdDraw.mouseY();
+
+                    // Check if the start button was clicked
+                    if (x >= 8 && x <= 16 &&
+                        y >= 4.2 && y <= 5.8) {
+
+                        startGame = true;
+                    }
+
+                    // Wait for the mouse to be released
+                    while (StdDraw.isMousePressed()) {
+
+                        StdDraw.pause(20);
+                    }
+                }
+
+                StdDraw.pause(20);
+            }
+
+            // Start the game
             playGame(display);
 
             // Wait for the mouse to be released
             while (StdDraw.isMousePressed()) {
+
                 StdDraw.pause(20);
             }
 
-            // Wait for the player to restart
+            // Wait for the player to return to the home screen
             while (!StdDraw.isMousePressed()) {
+
                 StdDraw.pause(20);
             }
 
             while (StdDraw.isMousePressed()) {
+
                 StdDraw.pause(20);
             }
         }
@@ -63,25 +96,35 @@ public class BattleshipGame {
         // Start the timer
         long startTime = System.currentTimeMillis();
 
+        // Control when the graphics are refreshed
+        long lastSeconds = -1;
+        boolean redraw = true;
+
         // Game loop
         while (!gameOver) {
 
             long seconds =
                 (System.currentTimeMillis() - startTime) / 1000;
 
-            // Count sunk ships on both boards
-            playerSunk = countSunkShips(playerBoard);
-            computerSunk = countSunkShips(computerBoard);
+            // Only update the graphics when necessary
+            if (redraw || seconds != lastSeconds) {
 
-            // Display both boards
-            display.drawBoard(playerBoard, computerBoard,
-                    moves, seconds, playerSunk,
-                    computerSunk, message);
+                playerSunk = countSunkShips(playerBoard);
+                computerSunk = countSunkShips(computerBoard);
+
+                display.drawBoard(playerBoard, computerBoard,
+                        moves, seconds, playerSunk,
+                        computerSunk, message);
+
+                lastSeconds = seconds;
+                redraw = false;
+            }
 
             // Check if the player clicks
             if (StdDraw.isMousePressed() && !mousePressed) {
 
                 mousePressed = true;
+                redraw = true;
 
                 double x = StdDraw.mouseX();
                 double y = StdDraw.mouseY();
@@ -153,7 +196,8 @@ public class BattleshipGame {
                 mousePressed = false;
             }
 
-            StdDraw.pause(100);
+            // Check mouse input without constantly redrawing
+            StdDraw.pause(20);
         }
 
         // Calculate the total time
