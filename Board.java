@@ -200,4 +200,10 @@ public class Board {
 
         return true;
     }
+
+        // Get the ship at a specific position
+    public Ship getShip(int row, int col) {
+
+        return shipGrid[row][col];
+    }
 }
